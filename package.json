@@ -1,1 +1,1 @@
-{"name":"six-of-hearts-pro","version":"2.0.0","private":true,"scripts":{"start":"node server.cjs","test":"node test.cjs"},"engines":{"node":">=20"}}
+{"name": "heart-six","version":"2.0.0","private":true,"scripts":{"start":"node server.cjs","test":"node test.cjs"},"engines":{"node":">=20"}}
