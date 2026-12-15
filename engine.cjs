@@ -1,0 +1,12 @@
+const SUITS=['♥','♠','♦','♣'], RANKS=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const label=c=>RANKS[c.r]+c.s, key=c=>c.s+c.r;
+function deal(random=Math.random){const deck=SUITS.flatMap(s=>Array.from({length:13},(_,i)=>({s,r:i+1})));for(let i=deck.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}const hands=Array.from({length:4},(_,i)=>deck.slice(i*13,i*13+13).sort((a,b)=>SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||a.r-b.r));return {hands,board:Object.fromEntries(SUITS.map(s=>[s,[]])),turn:hands.findIndex(h=>h.some(c=>c.s==='♥'&&c.r===6)),opening:true,winner:null,log:[],rev:0}}
+function legal(st,c){if(st.winner!==null)return false;if(st.opening)return c.s==='♥'&&c.r===6;const a=st.board[c.s];if(a.includes(c.r))return false;return c.r===5||c.r===6||(c.r<5?a.includes(c.r+1):a.includes(c.r-1))}
+function apply(st,p,move){if(st.winner!==null||p!==st.turn)return false;const h=st.hands[p];if(move===null){if(h.some(c=>legal(st,c)))return false;st.log.push({p,card:null})}else{const i=h.findIndex(c=>key(c)===move);if(i<0||!legal(st,h[i]))return false;const [c]=h.splice(i,1);st.board[c.s].push(c.r);st.opening=false;st.log.push({p,card:label(c)});if(!h.length)st.winner=p}st.rev++;if(st.winner===null)st.turn=(p+1)%4;return true}
+function snapshot(st,p){return {hand:st.hands[p],counts:st.hands.map(h=>h.length),board:st.board,turn:st.turn,opening:st.opening,winner:st.winner,log:st.log.slice(-18),rev:st.rev}}
+function botMove(st,p){const h=st.hands[p],opts=h.filter(c=>legal(st,c));if(!opts.length)return null;function score(c){let n=0,d=c.r<=5?-1:1;for(let r=c.r+d;r>=1&&r<=13&&h.some(x=>x.s===c.s&&x.r===r);r+=d)n++;return 3*n+(c.r===1||c.r===13?1:0)-(c.r===5||c.r===6?0.4:0)+Math.random()*.5}return key(opts.map(c=>({c,v:score(c)})).sort((a,b)=>b.v-a.v)[0].c)}
+function match(rounds=5){return {round:0,rounds,wins:[0,0,0,0],history:[],st:null}}
+function nextRound(m){if(m.round>=m.rounds||m.st&&m.st.winner===null)return false;m.round++;m.st=deal();return true}
+function playMatch(m,p,move){if(!m.st||!apply(m.st,p,move))return false;if(m.st.winner!==null){m.wins[p]++;m.history.push({round:m.round,winner:p,remaining:m.st.hands.map(h=>h.length)})}return true}
+function matchView(m,p){return {...snapshot(m.st,p),round:m.round,rounds:m.rounds,wins:m.wins,history:m.history,finished:m.round===m.rounds&&m.st.winner!==null}}
+module.exports={deal,legal,apply,match,nextRound,playMatch,matchView,botMove,key};
