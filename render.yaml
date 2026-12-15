@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: six-of-hearts
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm test
+    startCommand: npm start
+    healthCheckPath: /health
+    numInstances: 1
