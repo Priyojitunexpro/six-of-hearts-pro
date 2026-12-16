@@ -25,3 +25,18 @@ export function animateRig(model,rider,dt){let u=model.userData,body=u.body;if(!
  if(!u.wheelRigs?.length)for(const w of u.wheels||[])w.rotation.x+=rider.speed*dt/.44;
  if(u.rider?.userData.articulate){u.rider.userData.articulate(rider.tuck||0,lean,rider.steer||0)}else if(u.rider){u.rider.rotation.x+=((rider.tuck||0)*.16-u.rider.rotation.x)*f;u.rider.rotation.z+=(-lean*.28-u.rider.rotation.z)*f;u.rider.position.x+=(-lean*.14-u.rider.position.x)*f;u.rider.position.y+=(-(rider.tuck||0)*.07-u.rider.position.y)*f}
 }
+
+/** Use the authored wheel nodes instead of cutting triangles on a fused mesh. */
+export function authoredWheels(model){
+ model.updateMatrixWorld(true);
+ const nodes=[model.getObjectByName('wheel_R'),model.getObjectByName('wheel_F')];
+ if(nodes.some(n=>!n))return null;
+ const wheels=[];
+ for(let i=0;i<2;i++){
+  let n=nodes[i],b=new T.Box3().setFromObject(n),center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());
+  if(!Number.isFinite(center.y)||Math.max(size.y,size.z)<.1)return null;
+  let mount=new T.Group(),spin=new T.Group();mount.position.copy(center);mount.add(spin);model.add(mount);model.updateMatrixWorld(true);spin.attach(n);
+  wheels.push({mount,spin,radius:Math.max(size.y,size.z)/2,restY:center.y,front:i===1});
+ }
+ return {root:model,wheels,method:'authored wheel pivots'};
+}
