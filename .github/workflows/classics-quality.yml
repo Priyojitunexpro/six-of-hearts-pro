@@ -4,6 +4,7 @@ on:
     paths:
       - 'classic-core.cjs'
       - 'public/classics*'
+      - 'public/classic-board*'
       - 'public/index.html'
       - 'test-classics*.cjs'
       - 'server.cjs'
