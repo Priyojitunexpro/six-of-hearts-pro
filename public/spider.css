@@ -1,0 +1,34 @@
+.spiderchoice .game-art{background:radial-gradient(ellipse at 65% 0%,#74998a,#36584d 60%,#20332e)}
+.spiderchoice .game-art svg{filter:drop-shadow(0 8px 6px #0004)}
+#spiderSetup{margin-bottom:16px}#spiderSetup h2{margin:0 0 4px}
+.sp-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.sp-level{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border:1px solid var(--line);border-radius:16px;background:var(--raised);color:var(--text)}
+.sp-level[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 20%,transparent)}
+.sp-level-art{font-size:clamp(20px,4vw,36px);letter-spacing:.05em;color:var(--gold)}.sp-level small{font-size:11px;line-height:1.4}.sp-level strong{font-size:16px}
+#spStart{width:100%;min-height:44px}
+.spider-mode #game>.roundbar,.spider-mode #players,.spider-mode #game>.panel:not(#spiderGame){display:none!important}
+#spiderGame{padding:clamp(10px,2vw,24px);min-width:0;overflow:hidden}
+.sp-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sp-header h2{margin:3px 0 0;font-size:clamp(19px,3vw,27px);letter-spacing:-.025em}
+.sp-kicker{font-size:10px;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.sp-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:14px}.sp-stat{display:grid;gap:4px;padding:10px 9px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}.sp-stat span{font-size:10px;font-weight:650;text-transform:uppercase;color:var(--muted)}.sp-stat strong{font-size:clamp(15px,2vw,23px);font-variant-numeric:tabular-nums}
+.sp-felt{background:radial-gradient(ellipse at 50% 0%,#346550,#1b4235 72%,#122b24);border:1px solid #6a9276;border-radius:20px;padding:clamp(9px,1.5vw,16px);box-shadow:inset 0 2px 16px #0003,0 6px 22px #0002;color:#edf3df}
+.sp-top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:16px}
+#spFoundations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;flex:1;max-width:68%}.sp-foundation{display:grid;place-items:center;border:1px dashed #c5d8ac66;aspect-ratio:.8;border-radius:7px;color:#b2c7ad88;font-size:clamp(12px,2vw,26px);background:#0d30265c}.sp-foundation.sp-filled{border:1px solid #d4c395;background:linear-gradient(140deg,#fff6d9,#c9b786);color:#234c39;box-shadow:0 2px 5px #0005}
+#spDeal{display:flex;align-items:center;gap:9px;background:#15382d;border:1px solid #b4cba36b;color:#f3efd9;font-size:12px;padding:8px 12px;min-height:38px}#spDeal[aria-disabled=true]{opacity:.65}.sp-stock-icon{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#254768 0 4px,#355b7b 4px 8px);border:2px solid #f1e9cc;border-radius:5px;width:24px;height:32px;box-shadow:3px 2px 0 #9da99c,5px 4px 0 #e6e2cd;color:white}
+#spViewport{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b7c9a277 #1b4235}
+#spTableau{width:calc(100% * var(--sp-zoom,1));display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:start;gap:clamp(3px,1vw,10px);min-height:clamp(280px,41vw,465px);padding:5px 3px 14px}
+.sp-column{position:relative;min-width:0;display:flex;flex-direction:column;min-height:105px;border-radius:8px}
+.sp-column:before{content:"";position:absolute;top:0;width:100%;aspect-ratio:.7;box-sizing:border-box;border:1px dashed #c3dab13f;border-radius:8px}
+.sp-column.sp-destination:before,.sp-column.sp-drop:before,.sp-column.sp-hint-target:before{border:2px solid #f3d893;background:#f2d59322}
+#spTableau .sp-card{position:relative;flex:none;left:0;width:100%;height:auto;aspect-ratio:.7;border:1px solid #c7c5b8;border-radius:clamp(3px,.65vw,9px);background:linear-gradient(145deg,#fffefa,#e8e8de);color:#25333b;box-shadow:0 2px 5px #0005,inset 0 1px 0 white;padding:clamp(2px,.6vw,6px);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:0;overflow:hidden;cursor:pointer;touch-action:manipulation;transform:none;margin:0}
+#spTableau .sp-card.sp-red{color:#ac2f42}
+.sp-corner{font-size:clamp(9px,1.25vw,17px);font-weight:800;line-height:1;white-space:nowrap;letter-spacing:-.05em}.sp-symbol{align-self:center;font-size:clamp(18px,3vw,42px);line-height:1}.sp-corner-bottom{align-self:flex-end;transform:rotate(180deg)}
+#spTableau .sp-card.sp-back{background:repeating-linear-gradient(45deg,#29455f 0 5px,#355674 5px 10px);border:3px solid #e4e2d6;display:grid;place-items:center;color:#f0e5c4;cursor:default}.sp-back-mark{font-size:clamp(15px,2vw,28px)}
+#spTableau .sp-card.sp-empty{display:grid;place-items:center;background:#ffffff05;border:1px dashed #bad4ad77;color:#d3e8c6;box-shadow:none}
+#spTableau .sp-card.sp-selected,#spTableau .sp-card.sp-hinted{box-shadow:inset 0 0 0 2px #bc8d34,0 0 0 2px #f6d78d;background:linear-gradient(145deg,#fffdf0,#fae7ba)}
+#spTableau .sp-destination .sp-card:last-child,#spTableau .sp-hint-target .sp-card:last-child{outline:2px solid #f3d893;outline-offset:-1px}
+#spTableau .sp-card.sp-movable:hover{filter:brightness(1.06)}.sp-card.sp-arrive{animation:sp-arrive .24s cubic-bezier(.2,.8,.2,1) both}@keyframes sp-arrive{from{opacity:.45;transform:translateY(-11px)}to{opacity:1;transform:none}}
+.sp-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px}.sp-tools,.sp-zoom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sp-tools button,.sp-zoom button{min-height:36px;font-size:12px;padding:7px 12px}.sp-zoom span{font-size:11px;color:var(--muted);min-width:35px;text-align:center}#spMessage{min-height:22px;font-size:13px;color:var(--muted);margin:12px 0 0}
+#spNoMoves,#spWin{border:1px solid var(--line);background:var(--raised);border-radius:15px;text-align:center;padding:16px;margin-top:12px}#spWin h3,#spNoMoves h3{margin:0 0 8px}
+@media(max-width:600px){.sp-levels{gap:7px}.sp-level{padding:12px 4px}.sp-level strong{font-size:13px}.sp-level small{font-size:10px}.sp-stats{gap:4px}.sp-stat{padding:7px 4px}.sp-stat span{font-size:8px}.sp-stat strong{font-size:15px}.sp-felt{padding:7px;border-radius:12px}.sp-top{gap:7px}#spDeal{padding:6px;font-size:10px}#spFoundations{gap:3px}#spTableau .sp-card.sp-back{border-width:2px}.sp-corner{font-size:9px}.sp-symbol{font-size:18px}.sp-controls{justify-content:center}.sp-tools button,.sp-zoom button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){.sp-card{animation:none!important;transition:none!important}}
