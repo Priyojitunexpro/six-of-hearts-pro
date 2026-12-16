@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('./chess-core.cjs'),P=require('./puzzle-core.cjs'),fs=require('node:fs'),vm=require('node:vm'),{spawn}=require('node:child_process');
+const rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+function perft(p,d){return !d?1:C.legal(p).reduce((n,m)=>n+perft(C.apply(p,m),d-1),0)}
+assert.deepEqual([1,2,3].map(d=>perft(C.parse(),d)),[20,400,8902]);
+const play=(s,ms)=>{for(let m of ms)assert(C.move(s,s.turn,m),m)};
+let s=C.start();assert(!C.move(s,1,'e7e5'));assert(!C.move(s,0,'e2e5'));play(s,['f2f3','e7e5','g2g4','d8h4']);assert.equal(s.winner,1);assert.equal(s.reason,'Checkmate');assert.equal(s.history.at(-1).san,'Qh4#');
+s=C.start('medium','r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');play(s,['e1g1']);assert.equal(s.pos.b[C.idx('f1')],'R');assert.equal(s.pos.b[C.idx('g1')],'K');assert.equal(s.pos.c&3,0);
+s=C.start('medium','r3k2r/8/8/8/8/5r2/8/R3K2R w KQkq - 0 1');assert(!C.legal(s.pos).map(C.key).includes('e1g1'));
+s=C.start();play(s,['e2e4','a7a6','e4e5','d7d5','e5d6']);assert.equal(s.pos.b[C.idx('d5')],'.');assert.equal(s.history.at(-1).captured,'p');
+s=C.start('medium','4k3/P7/8/8/8/8/8/4K3 w - - 0 1');assert.equal(C.legal(s.pos).filter(m=>C.key(m).startsWith('a7a8')).length,4);play(s,['a7a8n']);assert.equal(s.pos.b[C.idx('a8')],'N');assert.equal(s.winner,-1);
+s=C.start('medium','7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');assert.equal(s.winner,-1);assert.equal(s.reason,'Stalemate');
+s=C.start();for(let i=0;i<2;i++)play(s,['g1f3','g8f6','f3g1','f6g8']);assert.equal(s.claim,'Threefold repetition');assert(C.move(s,0,'claim'));assert.equal(s.winner,-1);
+s=C.start();for(let i=0;i<4;i++)play(s,['g1f3','g8f6','f3g1','f6g8']);assert.equal(s.winner,-1);assert.equal(s.reason,'Fivefold repetition');
+s=C.start('medium','4k3/8/8/8/8/8/8/R3K3 w - - 100 1');assert.equal(s.claim,'50-move rule');s=C.start('medium','4k3/8/8/8/8/8/8/R3K3 w - - 150 1');assert.equal(s.winner,-1);
+for(let difficulty of ['easy','medium','hard']){s=C.start(difficulty);let a=C.botMove(s,0,rng(7));assert(C.legal(s.pos).map(C.key).includes(a));assert(C.move(s,0,a))}
+console.log('PASS: Chess perft 20/400/8902, checkmate, castling, en passant, promotion, draw rules, SAN and AI legal moves');
+for(let level of ['easy','medium','hard']){
+ for(let seed=1;seed<=10;seed++){let m=P.mineStart(level,rng(seed));assert(P.mineMove(m,'reveal',0));assert.equal(m.cells[0],0);assert(P.neighbours(m,0).every(i=>m.cells[i]!==-1));assert.equal(m.cells.filter(x=>x===-1).length,m.total);for(let i=0;i<m.cells.length;i++)if(m.cells[i]!==-1)assert.equal(m.cells[i],P.neighbours(m,i).filter(k=>m.cells[k]===-1).length);for(let i=0;i<m.cells.length&&m.winner===null;i++)if(m.cells[i]!==-1&&!m.open[i])assert(P.mineMove(m,'reveal',i));assert.equal(m.winner,0);
+ let p=P.sudokuStart(level,rng(seed));assert.equal(P.solve(p.givens).count,1);assert(p.givens.every((n,i)=>!n||n===p.solution[i]));assert(p.givens.filter(Boolean).length>=P.clues[level]);let i=p.givens.indexOf(0),given=p.givens.findIndex(Boolean);assert(!P.sudokuMove(p,'digit',given,1));assert(P.sudokuMove(p,'note',i,3));assert.equal(p.notes[i],4);assert(P.sudokuMove(p,'undo'));assert.equal(p.notes[i],0);assert(P.sudokuMove(p,'hint',i));assert.equal(p.board[i],p.solution[i]);assert(P.sudokuMove(p,'restart'));assert.deepEqual(p.board,p.givens);for(let j=0;j<81;j++)if(!p.givens[j])assert(P.sudokuMove(p,'digit',j,p.solution[j]));assert.equal(p.winner,0);assert(P.sudokuMove(p,'undo'));assert.equal(p.winner,null)}
+ console.log('PASS: '+level+' Minesweeper safe first click, complete wins, 10 unique Sudoku puzzles, notes, hints and undo')
+}
+for(let file of ['public/chess-ui.js','public/puzzle-ui.js'])new vm.Script(fs.readFileSync(file,'utf8'));
+let h=fs.readFileSync('public/index.html','utf8');for(let id of ['chess','mines','sudoku'])assert(h.includes('id="choose-'+id+'"'));
+(async()=>{let proc=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:'3201'},stdio:'ignore'});try{for(let i=0;i<100;i++){try{if((await fetch('http://localhost:3201/health')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+async function req(path,body,token){let res=await fetch('http://localhost:3201'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:res.status,data:await res.json()}}
+let a=await req('/api/rooms',{game:'chess',count:2,rounds:1,name:'White'});assert.equal(a.status,201);let base='/api/rooms/'+a.data.room,b=await req(base+'/join',{name:'Black'});assert.equal(b.status,200);let at=a.data.token,bt=b.data.token;let start=await req(base+'/start',{},at);assert.equal(start.data.view.game,'chess');assert.equal(start.data.view.board.length,64);assert.equal((await req(base+'/move',{round:1,rev:0,move:'e7e5'},bt)).status,409);let v=await req(base+'/move',{round:1,rev:0,move:'e2e4'},at);assert.equal(v.status,200);assert.equal(v.data.view.board[36],'P');assert.equal((await req(base+'/move',{round:1,rev:0,move:'e7e5'},bt)).status,409);assert.equal((await req(base+'/move',{round:1,rev:1,move:'e7e5'},bt)).status,200);assert.equal((await req(base,undefined,at)).data.view.moves.length,2);console.log('PASS: authenticated Chess private room, authoritative legal moves and revision protection')}finally{proc.kill()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -30,33 +30,33 @@ body.call-mode #callTable,#game #callTable.uno-table{border:6px solid #52635d!im
 .racingchoice .game-art{background:radial-gradient(ellipse at 65% 10%,#527d73,#294850 65%,#182b36)}.race-link{text-decoration:none;width:100%;color:var(--text)}.race-link:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 
 /* Shared setup form: one grid and one label/control rhythm across every game. */
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig){
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig){
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-items:start;
  border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);
  padding:clamp(15px,2vw,24px);margin:0 0 16px;
 }
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig) > label,
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig) > label,
 #menu #classicConfig .snake-fields > label{
  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:start;
  margin:0;min-width:0;width:100%;font-size:12px;font-weight:650;color:var(--muted);line-height:1.4;
 }
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig) > label > :is(input,select),
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig) > label > :is(input,select),
 #menu #classicConfig .snake-fields > label > select{
  display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;
  font:inherit;font-size:14px;font-weight:600;color:var(--text);box-sizing:border-box;
 }
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig) > :is(p,span.muted,#snakeOptions){
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig) > :is(p,span.muted,#snakeOptions){
  grid-column:1/-1;min-width:0;margin:0;font-size:12px;line-height:1.55;color:var(--muted);
 }
 #menu #classicConfig .snake-fields{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;
 }
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig).hidden,
-#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig) .hidden{display:none!important}
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig).hidden,
+#menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig) .hidden{display:none!important}
 @media(max-width:600px){
- #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig),
+ #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig),
  #menu #classicConfig .snake-fields{grid-template-columns:minmax(0,1fr);gap:12px}
- #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig){padding:15px;margin-bottom:12px}
- #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig) > label > :is(input,select),
+ #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig){padding:15px;margin-bottom:12px}
+ #menu > :is(.setup,#unoConfig,#ludoConfig,#carromConfig,#classicConfig,#expandedConfig,#chessConfig) > label > :is(input,select),
  #menu #classicConfig .snake-fields > label > select{font-size:16px;min-height:44px}
 }
