@@ -10,6 +10,7 @@ if(game==='solitaire'){assert.equal(await page.locator('.cc-sol-column').count()
 else {await page.locator('#reveal').waitFor();assert(await page.locator('#hand').isHidden());await page.click('#reveal');await page.locator('#hand .cc-card').first().waitFor();await page.screenshot({path:'card-screenshots/'+size+'-'+game+'.png',fullPage:true});
 if(game==='rummy'||game==='gin'){await page.locator('#bidPanel button').filter({hasText:'Draw from stock'}).click();await page.locator('#hand .cc-card').first().click();await page.locator('#bidPanel button').filter({hasText:'Discard selected'}).click()}
 else if(game==='bluff'||game==='hearts'){let count=game==='bluff'?1:3;for(let i=0;i<count;i++)await page.locator('#hand .cc-card').nth(i).click();await page.locator('#bidPanel button.primary').click()}
+else if(game==='rang'){await page.locator('#bidPanel button').first().click();await page.locator('#hand .cc-card.cc-legal').first().click()}
 else if(game==='mindi'){await page.locator('#hand .cc-card.cc-legal').first().click()}
 else if(game==='bridge'){await page.locator('#bidPanel select').selectOption('contract:3');await page.locator('#bidPanel button').filter({hasText:/^Bid$/}).click()}
 else await page.locator('#bidPanel button').first().click();
