@@ -6,30 +6,21 @@ const lines3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const pick=(a,random)=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
 function connectWin(board,p){for(let r=0;r<6;r++)for(let c=0;c<7;c++){if(board[r*7+c]!==p)continue;for(let [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let endR=r+3*dr,endC=c+3*dc;if(endR<0||endR>=6||endC<0||endC>=7)continue;if([1,2,3].every(i=>board[(r+i*dr)*7+c+i*dc]===p))return Array.from({length:4},(_,i)=>(r+i*dr)*7+c+i*dc)}}return null}
 function tttWin(board,p){return lines3.find(line=>line.every(i=>board[i]===p))||null}
-function start(game,n,difficulty='medium',turn=0){let s={game,n,turn,winner:null,rev:0,event:null,log:'Player '+(turn+1)+' to play',difficulty};if(game==='snake')return {...s,positions:Array(n).fill(0),opened:Array(n).fill(false),ones:0,chainStart:null,dice:null};if(game==='ttt'||game==='connect')return {...s,board:Array(game==='ttt'?9:42).fill(-1),line:[]};if(game==='dots')return {...s,h:Array(20).fill(-1),v:Array(20).fill(-1),boxes:Array(16).fill(-1),scores:[0,0]};throw Error('Unknown classic game')}
-function available(s){if(s.winner!==null)return [];if(s.game==='snake')return ['roll'];if(s.game==='ttt')return s.board.flatMap((x,i)=>x===-1?['cell:'+i]:[]);if(s.game==='connect')return Array.from({length:7},(_,c)=>c).filter(c=>s.board[c]===-1).map(c=>'column:'+c);return ['h','v'].flatMap(k=>s[k].flatMap((x,i)=>x===-1?[k+':'+i]:[]))}
+function layout(seed=0){if(!Number.isInteger(seed)||seed<1||seed>4294967295)return {snakes:{...snakes},ladders:{...ladders}};let x=seed>>>0,random=()=>((x=(Math.imul(x,1664525)+1013904223)>>>0)/2**32),used=new Set(),a={},b={};for(let i=0;i<16;i++){let pairs=[];for(let lo=2;lo<=88;lo++)if(!used.has(lo))for(let hi=lo+7;hi<=Math.min(99,lo+43);hi++)if(!used.has(hi))pairs.push([lo,hi]);let [lo,hi]=pick(pairs,random);used.add(lo);used.add(hi);if(i%2)a[hi]=lo;else b[lo]=hi}return {snakes:a,ladders:b}}
+function coins(s,p){return s.dual?[p,p+s.n]:[p]}
+function eligible(s,p,dice){return coins(s,p).filter(i=>s.positions[i]<100&&(s.opened[i]||dice===1)&&s.positions[i]+dice<=100)}
+function passSnake(s,p){s.ones=0;s.chainStart=null;s.pendingDice=null;do{s.turn=(s.turn+1)%s.n}while(s.ranks.includes(s.turn)&&s.turn!==p)}
+function finishSnake(s,p){if(!coins(s,p).every(i=>s.positions[i]===100))return false;s.ranks.push(p);s.log='Player '+(p+1)+' finished in position '+s.ranks.length+'!';if(!s.ranking||s.ranks.length===s.n-1){if(s.ranking)s.ranks.push(Array.from({length:s.n},(_,i)=>i).find(i=>!s.ranks.includes(i)));s.winner=s.ranks[0];s.ones=0;s.chainStart=null;s.pendingDice=null}else passSnake(s,p);return true}
+function applySnake(s,p,i,dice){let from=s.positions[i],land=from+dice,to=land,jump=null,openedNow=!s.opened[i];s.opened[i]=true;if(Object.hasOwn(s.snakes,to)){jump='snake';to=s.snakes[to]}else if(Object.hasOwn(s.ladders,to)){jump='ladder';to=s.ladders[to]}s.positions[i]=to;s.pendingDice=null;s.event={p,coin:i,from,land,to,dice,jump,openedNow};s.log=openedNow?'Gate opened!':jump==='snake'?'Oh no! Down the snake.':jump==='ladder'?'Up the ladder!':'Rolled '+dice+'.';if(finishSnake(s,p))return;if(dice===1)s.log+=' Roll again.';else passSnake(s,p)}
+function snakeMove(s,p,m,random){if(m.startsWith('coin:')){applySnake(s,p,Number(m.slice(5)),s.pendingDice);return}let dice=1+Math.min(5,Math.floor(random()*6));s.dice=dice;s.event={p,dice,rollOnly:true};if(dice===1){if(s.ones===0)s.chainStart=s.positions.slice();s.ones++;if(s.ones===3){let before=s.positions.slice();for(let i of coins(s,p))s.positions[i]=s.chainStart[i];s.ones=0;s.chainStart=null;s.pendingDice=null;s.event={p,dice,cancelled:true,before};s.log='Three consecutive ones cancelled. Roll again; the next throw counts afresh.';return}}
+let legal=eligible(s,p,dice);if(!legal.length){s.log=coins(s,p).every(i=>!s.opened[i])?'Roll a 1 to open your gate.':'No legal coin for this roll. Need an exact roll to finish.';if(dice!==1)passSnake(s,p);else s.log+=' Roll again.';return}
+if(legal.length===1){applySnake(s,p,legal[0],dice);return}s.pendingDice=dice;s.log='Rolled '+dice+'. Choose which coin to move.'}
+function start(game,n,difficulty='medium',turn=0,ranking=false,dual=false,boardSeed=0){let s={game,n,turn,winner:null,rev:0,event:null,log:'Player '+(turn+1)+' to play',difficulty};if(game==='snake'){dual=n===2&&!!dual;return {...s,ranking:n>2&&!!ranking,dual,boardSeed,...layout(boardSeed),positions:Array(n*(dual?2:1)).fill(0),opened:Array(n*(dual?2:1)).fill(false),ones:0,chainStart:null,pendingDice:null,ranks:[],dice:null}}if(game==='ttt'||game==='connect')return {...s,board:Array(game==='ttt'?9:42).fill(-1),line:[]};if(game==='dots')return {...s,h:Array(20).fill(-1),v:Array(20).fill(-1),boxes:Array(16).fill(-1),scores:[0,0]};throw Error('Unknown classic game')}
+function available(s){if(s.winner!==null)return [];if(s.game==='snake')return s.pendingDice===null?['roll']:eligible(s,s.turn,s.pendingDice).map(i=>'coin:'+i);if(s.game==='ttt')return s.board.flatMap((x,i)=>x===-1?['cell:'+i]:[]);if(s.game==='connect')return Array.from({length:7},(_,c)=>c).filter(c=>s.board[c]===-1).map(c=>'column:'+c);return ['h','v'].flatMap(k=>s[k].flatMap((x,i)=>x===-1?[k+':'+i]:[]))}
 function completeBox(s,r,c){return s.h[r*4+c]>=0&&s.h[(r+1)*4+c]>=0&&s.v[r*5+c]>=0&&s.v[r*5+c+1]>=0}
 function adjacent(k,i){let r=Math.floor(i/(k==='h'?4:5)),c=i%(k==='h'?4:5);return (k==='h'?[[r-1,c],[r,c]]:[[r,c-1],[r,c]]).filter(([r,c])=>r>=0&&r<4&&c>=0&&c<4)}
 function move(s,p,m,random=Math.random){if(s.winner!==null||p!==s.turn||typeof m!=='string'||!available(s).includes(m))return false;s.event=null;
-if(s.game==='snake'){
- let dice=1+Math.min(5,Math.floor(random()*6)),from=s.positions[p],land=from,to=from,jump=null,cancelled=false,openedNow=false;
- s.dice=dice;
- if(!s.opened[p]&&dice!==1){s.ones=0;s.chainStart=null;s.turn=(p+1)%s.n;s.log='Roll a 1 to open your gate.'}
- else{
-  if(!s.opened[p]){s.opened[p]=true;openedNow=true}
-  if(dice===1){if(s.ones===0)s.chainStart=from;s.ones++}
-  if(dice===1&&s.ones===3){to=s.chainStart;land=to;s.ones=0;s.chainStart=null;cancelled=true;s.log='Three consecutive ones cancelled. Roll again; the next throw counts afresh.'}
-  else{
-   land=from+dice;to=land>100?from:land;
-   if(to!==from&&Object.hasOwn(snakes,to)){jump='snake';to=snakes[to]}else if(to!==from&&Object.hasOwn(ladders,to)){jump='ladder';to=ladders[to]}
-   s.log=land>100?'Need an exact roll to reach 100.':openedNow?'Gate opened!':jump==='snake'?'Oh no! Down the snake.':jump==='ladder'?'Up the ladder!':'Rolled '+dice+'.';
-   if(to===100){s.winner=p;s.ones=0;s.chainStart=null;s.log='Player '+(p+1)+' reaches 100!'}
-   else if(dice===1)s.log+=' Roll again.';
-   else{s.ones=0;s.chainStart=null;s.turn=(p+1)%s.n}
-  }
- }
- s.positions[p]=to;s.event={p,from,land:land>100?from:land,to,dice,jump,cancelled,openedNow};
-}
+if(s.game==='snake')snakeMove(s,p,m,random);
 else if(s.game==='ttt'||s.game==='connect'){let i=Number(m.split(':')[1]);if(s.game==='connect'){for(let r=5;r>=0;r--)if(s.board[r*7+i]===-1){i=r*7+i;break}}s.board[i]=p;s.event={p,index:i};let line=s.game==='ttt'?tttWin(s.board,p):connectWin(s.board,p);if(line){s.line=line;s.winner=p;s.log='Player '+(p+1)+' wins!'}else if(s.board.every(x=>x!==-1)){s.winner=-1;s.log='Draw!'}else{s.turn=1-p;s.log='Player '+(s.turn+1)+' to play'}}
 else{let [k,raw]=m.split(':'),i=Number(raw),claimed=[];s[k][i]=p;for(let [r,c] of adjacent(k,i)){let b=r*4+c;if(s.boxes[b]===-1&&completeBox(s,r,c)){s.boxes[b]=p;s.scores[p]++;claimed.push(b)}}s.event={p,k,i,claimed};if(s.boxes.every(x=>x!==-1)){s.winner=s.scores[0]===s.scores[1]?-1:s.scores[0]>s.scores[1]?0:1;s.log=s.winner===-1?'Draw!':'Player '+(s.winner+1)+' wins!'}else if(claimed.length)s.log='Box claimed. Play again!';else{s.turn=1-p;s.log='Player '+(s.turn+1)+' to play'}}
 s.rev++;return true}
@@ -42,6 +33,6 @@ if(s.game==='ttt')for(let m of a){let i=Number(m.split(':')[1]),b=s.board.slice(
 else if(s.game==='connect')for(let m of a){let c=Number(m.split(':')[1]),b=drop(s.board,c,p);ranked.push([m,connectSearch(b,1-p,p,s.difficulty==='hard'?3:1,-Infinity,Infinity)])}
 else for(let m of a){let [k,i]=m.split(':');i=Number(i);let score=0;for(let [r,c] of adjacent(k,i)){let count=[s.h[r*4+c],s.h[(r+1)*4+c],s.v[r*5+c],s.v[r*5+c+1]].filter(x=>x>=0).length;score+=count===3?100:count===2?-10:1}ranked.push([m,score])}
 let high=Math.max(...ranked.map(x=>x[1]));return pick(ranked.filter(x=>x[1]===high).map(x=>x[0]),random)}
-function engine(game){return {match(rounds=1,n=2,ranking=false,dual=false,difficulty='medium'){return {game,rounds,round:0,n:game==='snake'?Math.max(2,Math.min(4,n)):2,st:null,history:[],difficulty}},nextRound(m){if(m.st&&m.st.winner===null||m.round>=m.rounds)return false;if(m.st)m.history.push(m.st.winner);m.st=start(game,m.n,m.difficulty,m.round%m.n);m.round++;return true},playMatch(m,p,v,random=Math.random){return !!m.st&&move(m.st,p,v,random)},matchView(m){return {...m.st,round:m.round,rounds:m.rounds,history:m.history,finished:m.round===m.rounds&&m.st.winner!==null}},botMove}}
-return {names,snakes,ladders,start,available,move,botMove,engine,connectWin,tttWin};
+function engine(game){return {match(rounds=1,n=2,ranking=false,dual=false,difficulty='medium',boardSeed=0){return {game,rounds,round:0,n:game==='snake'?Math.max(2,Math.min(4,n)):2,st:null,history:[],difficulty,ranking:game==='snake'&&n>2&&!!ranking,dual:game==='snake'&&n===2&&!!dual,boardSeed:Number.isInteger(boardSeed)&&boardSeed>=0&&boardSeed<=4294967295?boardSeed:0}},nextRound(m){if(m.st&&m.st.winner===null||m.round>=m.rounds)return false;if(m.st)m.history.push(m.st.winner);m.st=start(game,m.n,m.difficulty,m.round%m.n,m.ranking,m.dual,m.boardSeed);m.round++;return true},playMatch(m,p,v,random=Math.random){return !!m.st&&move(m.st,p,v,random)},matchView(m){return {...m.st,round:m.round,rounds:m.rounds,history:m.history,finished:m.round===m.rounds&&m.st.winner!==null}},botMove}}
+return {names,snakes,ladders,layout,coins,eligible,start,available,move,botMove,engine,connectWin,tttWin};
 });
