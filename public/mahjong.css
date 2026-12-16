@@ -1,0 +1,51 @@
+/* A deliberately self-contained puzzle surface; dimensions are proportional
+   to the board, so tile faces retain their proportions at every zoom. */
+.mahjongchoice .game-art{background:radial-gradient(ellipse at 65% 0%,#80a78c,#3a6a56 62%,#1c392d)}
+.mahjongchoice .game-art svg{filter:drop-shadow(0 7px 6px #0004)}
+#mahjongSetup{margin:12px 0 18px}#mahjongSetup h2{margin:0 0 4px;font-size:18px}#mahjongSetup p{margin:5px 0 13px}
+#mjLayoutChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mj-layout-choice{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center;transition:border-color .18s,background .18s,transform .18s}
+.mj-layout-choice[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 22%,transparent);background:color-mix(in srgb,var(--gold) 6%,var(--raised))}
+.mj-layout-choice svg{width:100%;aspect-ratio:37/21;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#70917b,#385947);padding:6px}
+.mj-layout-choice strong{font-size:14px}.mj-layout-choice>span{font-size:11px;color:var(--muted)}
+#mjStart{margin:14px 0 0;width:100%;min-height:46px}
+.mahjong-mode #game>.roundbar,.mahjong-mode #players,.mahjong-mode #game>.tabletop,.mahjong-mode #game>.panel:not(#mahjongGame){display:none!important}
+#mahjongGame{position:relative;padding:clamp(12px,2vw,24px);overflow:hidden;min-width:0}
+.mj-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mj-kicker{font-size:10px;letter-spacing:.16em;font-weight:750;color:var(--muted);text-transform:uppercase}.mj-top h2{margin:2px 0;font-size:clamp(20px,3vw,28px);letter-spacing:-.03em}
+.mj-top-right{display:flex;align-items:center;gap:7px}.mj-top-right button,.mj-tools button,.mj-zoom button{font-size:12px;min-height:36px;padding:8px 12px;border-radius:10px}
+.mj-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.mj-stat{min-width:0;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.mj-stat span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650}.mj-stat strong{font-size:clamp(16px,2.3vw,25px);font-variant-numeric:tabular-nums;line-height:1.15}
+.mj-track{height:5px;background:var(--raised);border-radius:99px;overflow:hidden;margin-bottom:12px}.mj-track span{display:block;background:linear-gradient(90deg,#63977a,#c7ad6f);height:100%;width:0;transition:width .25s ease;border-radius:99px}
+.mj-table{border-radius:22px;padding:clamp(7px,1.5vw,16px);background:radial-gradient(ellipse at 50% 10%,#39745d 0%,#255441 48%,#153a2d 100%);box-shadow:inset 0 2px 2px #e7f4d91a,inset 0 -8px 22px #0c211b66,0 8px 24px #0002;border:1px solid #64816a;position:relative;isolation:isolate}
+.mj-table:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(112deg,#fff0 0 5px,#e7eed903 5px 6px);z-index:-1}
+.mj-table-label{display:flex;justify-content:space-between;align-items:center;padding:2px 5px 7px;color:#d9e6cb;font-size:9px;letter-spacing:.13em;font-weight:650;text-transform:uppercase}
+#mjViewport{overflow:auto;scrollbar-width:thin;scrollbar-color:#b0c6a377 #163b2b;border-radius:12px;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#mjBoard{--zoom:1;position:relative;width:calc(100% * var(--zoom));aspect-ratio:1.95;min-width:0;isolation:isolate;transform:translateZ(0)}
+/* Coordinate units are half-tile widths / heights. A shallow left/up offset
+   separates the stacked layers; the jade body remains visible beneath ivory. */
+#mjBoard .mj-tile{--tw:5.22%;--th:10.8%;position:absolute;width:var(--tw);height:var(--th);left:calc(5.6% + var(--x)*2.61% - var(--z)*.46%);top:calc(9.8% + var(--y)*5.4% - var(--z)*.7%);padding:0;margin:0;min-width:0;min-height:0;border:none;background:none;border-radius:8%;box-shadow:none;transform:none;display:block;cursor:pointer;touch-action:manipulation;transition:filter .14s,opacity .18s;outline:none;-webkit-tap-highlight-color:transparent}
+#mjBoard .mj-tile:disabled{opacity:1;cursor:default;filter:none}
+.mj-tile-base{position:absolute;inset:4% -8% -10% 4%;border-radius:10%;background:linear-gradient(145deg,#9bae86 0%,#718f64 28%,#466c50 55%,#274b3b 100%);border:1px solid #234d3a;box-shadow:1px 2px 1px #0c261b90,2px 4px 4px #0c211b60;pointer-events:none}
+.mj-face{position:absolute;inset:0;border-radius:9%;overflow:hidden;border:1px solid #bcb99f;background:linear-gradient(135deg,#fffef4 0%,#f7f1dd 27%,#efe7cb 72%,#ded5b3 100%);box-shadow:inset 1px 1px 1px #fff,inset -1px -1px 1px #c4b99190;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:background .16s,box-shadow .16s,filter .16s}
+.mj-face:after{content:"";position:absolute;inset:3%;border-radius:7%;border:1px solid #fff5;pointer-events:none}
+.mj-face svg{width:90%;height:91%;display:block;filter:drop-shadow(0 .25px .22px #695b4140)}
+.mj-tile[data-free=false] .mj-face{filter:brightness(.86) saturate(.8)}
+.mj-tile[data-free=true] .mj-face{border-color:#d5ceb2}
+#mjBoard .mj-tile:not(:disabled):hover .mj-face{background:linear-gradient(145deg,#fffef4,#fff2cf);box-shadow:inset 0 0 0 2px #c6a259,0 0 6px #ead69777}
+#mjBoard .mj-tile.mj-selected .mj-face{background:linear-gradient(145deg,#fff8d3,#ffe29a);box-shadow:inset 0 0 0 2px #b78a2e,0 0 0 2px #ffe3a2,0 0 12px #ffdc7b99}
+#mjBoard .mj-tile:focus-visible .mj-face{outline:2px solid #fff2a3;outline-offset:0;box-shadow:inset 0 0 0 2px #32644d}
+.mj-tile.mj-hinted .mj-face{animation:mj-hint 1.25s ease-in-out infinite;box-shadow:inset 0 0 0 2px #ca9343,0 0 6px #fff2a0}
+@keyframes mj-hint{50%{box-shadow:inset 0 0 0 3px #d88e26,0 0 12px #ffe089}}
+#mjBoard .mj-tile.mj-remove{pointer-events:none;animation:mj-remove .23s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes mj-remove{to{opacity:0;transform:translateY(-10%) scale(.8);filter:brightness(1.25)}}
+.mj-tile.mj-enter{animation:mj-enter .26s ease-out both}@keyframes mj-enter{from{opacity:0;transform:translateY(-8%)}to{opacity:1;transform:none}}
+.mj-tile.mj-wrong .mj-face{animation:mj-wrong .26s ease-out}@keyframes mj-wrong{25%,75%{transform:translateX(-3%);box-shadow:inset 0 0 0 2px #bb5546}50%{transform:translateX(3%)}}
+.mj-shuffling .mj-face{animation:mj-shuffle .35s ease-out}@keyframes mj-shuffle{0%{filter:brightness(.6) blur(1px);transform:scale(.91)}100%{filter:none;transform:none}}
+.mj-controlbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:13px}.mj-tools,.mj-zoom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mj-zoom button{min-width:36px;padding:7px}.mj-zoom span{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:34px;text-align:center}
+#mjMessage{font-size:13px;min-height:20px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+#mjNoMoves,#mjWin{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--raised);text-align:center}#mjWin h3,#mjNoMoves h3{margin:0 0 5px;font-size:18px}#mjWin p,#mjNoMoves p{margin:6px 0;font-size:13px;color:var(--muted)}#mjWin button{margin-top:10px}
+@media(max-width:600px){#mjLayoutChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mj-layout-choice{padding:7px}.mj-layout-choice strong{font-size:12px}.mj-stat{padding:8px 6px}.mj-stat span{font-size:9px}.mj-top-right button,.mj-tools button,.mj-zoom button{min-height:38px;padding:6px 9px}.mj-table{border-radius:13px}.mj-table-label{font-size:7px}.mj-controlbar{justify-content:center}.mj-top h2{font-size:21px}.mj-face{border-width:.5px}.mj-tile-base{border-width:.5px;box-shadow:1px 1px 2px #0c211b99}.mj-face:after{display:none}}
+@media(prefers-reduced-motion:reduce){#mjBoard .mj-tile,.mj-face,.mj-track span,.mj-layout-choice{animation:none!important;transition:none!important}}
