@@ -2,6 +2,7 @@ import * as T from '/three.module.js';
 import {GLTFLoader} from '/three-addons/loaders/GLTFLoader.js';
 import {RGBELoader} from '/three-addons/loaders/RGBELoader.js';
 import {KTX2Loader} from '/three-addons/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from '/three-addons/libs/meshopt_decoder.module.js';
 import {rigWheels,animateRig,authoredWheels,retargetRider} from '/race-rig.js';
 import {clone as cloneSkeleton} from '/three-addons/utils/SkeletonUtils.js';
 const R=window.RaceCore,$=id=>document.getElementById(id),fmt=n=>{if(n==null)return '--';n=Math.max(0,n);return String(Math.floor(n/60)).padStart(2,'0')+':'+(n%60).toFixed(2).padStart(5,'0')};
@@ -35,7 +36,7 @@ function setupChoices(){
  $('trackChoices').replaceChildren(...Object.entries(R.tracks).map(([key,t])=>{let b=document.createElement('button');b.className='choice'+(key===selectedTrack?' selected':'');let a=document.createElement('b'),c=document.createElement('small');a.textContent=t.name;c.textContent=(t.length/1000).toFixed(2)+' km';b.append(a,c);b.onclick=()=>{selectedTrack=key;setupChoices()};return b}))
 }
 const assetManifest=fetch('/race-assets/manifest.json').then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json()}).catch(()=>null);
-let ktxLoader;const gltfLoader=new GLTFLoader(),modelsCache=new Map(),nativeCache=new Map();let characterPromise;
+let ktxLoader;const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),modelsCache=new Map(),nativeCache=new Map();let characterPromise;
 async function loadNativeBike(style){let key=style==='cruiser'?'cruiser':style==='adventure'?'adventure':'sport';if(nativeCache.has(key))return nativeCache.get(key);let promise=(async()=>{let m=(await assetManifest)?.rigged?.[key];if(!m||!/^rig-[a-z]+\.glb$/.test(m.file))throw Error('Native rig unavailable');let result=await gltfLoader.loadAsync('/race-assets/'+m.file),model=result.scene,front=model.getObjectByName('wheel_F'),rear=model.getObjectByName('wheel_R');if(!front||!rear)throw Error('Missing wheel nodes');model.updateMatrixWorld(true);let d=front.getWorldPosition(new T.Vector3()).sub(rear.getWorldPosition(new T.Vector3()));model.rotation.y-=Math.atan2(d.x,d.z);model.updateMatrixWorld(true);let box=new T.Box3().setFromObject(model),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),norm=new T.Group();norm.add(model);let scale=2.1/size.z;norm.scale.setScalar(scale);norm.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);return {model:norm,meta:m,native:true}})();nativeCache.set(key,promise);promise.catch(()=>nativeCache.delete(key));return promise}
 async function loadRiderAsset(){if(!characterPromise){characterPromise=(async()=>{let m=(await assetManifest)?.character;if(!m||m.file!=='rider-rigged.glb')throw Error('Rider asset missing');return (await gltfLoader.loadAsync('/race-assets/'+m.file)).scene})();characterPromise.catch(()=>characterPromise=null)}return characterPromise}
 
