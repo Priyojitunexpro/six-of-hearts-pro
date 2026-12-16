@@ -23,5 +23,5 @@ export function animateRig(model,rider,dt){let u=model.userData,body=u.body;if(!
  body.rotation.z+=(lean-body.rotation.z)*f;body.rotation.x+=((rider.pitch||0)-body.rotation.x)*f;body.position.y+=((rider.heave||0)-body.position.y)*f;
  for(let w of u.wheelRigs||[]){let travel=w.front?(rider.frontTravel??.036):(rider.rearTravel??.036);w.mount.position.y=w.restY+travel-.036;w.mount.rotation.y=w.front?rider.steer*.09:0;w.spin.rotation.x+=(rider.speed*dt)/(w.radius||.44)}
  if(!u.wheelRigs?.length)for(const w of u.wheels||[])w.rotation.x+=rider.speed*dt/.44;
- if(u.rider){u.rider.rotation.x+=((rider.tuck||0)*.16-u.rider.rotation.x)*f;u.rider.rotation.z+=(-lean*.28-u.rider.rotation.z)*f;u.rider.position.x+=(-lean*.14-u.rider.position.x)*f;u.rider.position.y+=(-(rider.tuck||0)*.07-u.rider.position.y)*f}
+ if(u.rider?.userData.articulate){u.rider.userData.articulate(rider.tuck||0,lean,rider.steer||0)}else if(u.rider){u.rider.rotation.x+=((rider.tuck||0)*.16-u.rider.rotation.x)*f;u.rider.rotation.z+=(-lean*.28-u.rider.rotation.z)*f;u.rider.position.x+=(-lean*.14-u.rider.position.x)*f;u.rider.position.y+=(-(rider.tuck||0)*.07-u.rider.position.y)*f}
 }
