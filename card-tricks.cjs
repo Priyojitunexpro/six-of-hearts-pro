@@ -1,7 +1,6 @@
 (function(root,factory){const api=factory(typeof module==='object'?require('./card-common.cjs'):root.ClubCardCommon);if(typeof module==='object')module.exports=api;else root.ClubTricks=api})(typeof globalThis!=='undefined'?globalThis:this,C=>{
 'use strict';
 const {rank,suit,high,deck,sort,take,next,team,partner,log,pick}=C, games=['twenty9','hearts','mindi','rang','spades','bridge'];
-const order29=[0,7,0,0,0,0,0,1,2,8,4,9,5,6]; // explicit lookup below
 const high29=c=>[7,8,12,13,10,1,9,11].indexOf(rank(c)),points29=c=>({11:3,9:2,1:1,10:1}[rank(c)]||0);
 const value=(s,c)=>s.game==='twenty9'?high29(c):high(c);
 const trumpActive=s=>s.game==='twenty9'&&!s.revealed?null:s.trump;
@@ -45,8 +44,6 @@ function score(s){
  if(s.game==='spades'){let p=[0,0],bags=[0,0];for(let t=0;t<2;t++){let bid=0,won=0;for(let i of [t,t+2]){if(s.bids[i]===0){p[t]+=s.tricks[i]===0?100:-100;bags[t]+=s.tricks[i]}else{bid+=s.bids[i];won+=s.tricks[i]}}if(won>=bid){p[t]+=10*bid+(won-bid);bags[t]+=won-bid}else p[t]-=10*bid} s.bags=bags;let w=p[0]===p[1]?[]:p[0]>p[1]?[0,2]:[1,3];finish(s,w,[p[0],p[1],p[0],p[1]]);return}
  if(s.game==='bridge'){let c=s.contract,t=team(s.declarer),won=s.tricks[t]+s.tricks[t+2],raw=scoreBridge(c.level,c.den,c.x,s.vulnerability[t],won),p=[0,0];p[t]=raw>0?raw:0;p[1-t]=raw<0?-raw:0;s.contractResult={won,score:raw};teamFinish(s,raw>=0?t:1-t,[p[0],p[1],p[0],p[1]])}
 }
-function dealRest(s){for(let h of s.hands)sort(h.concat(s.stock.splice(0,s.game==='rang'?8:4)).reduce((a,c)=>(a.push(c),a),[])); // replace without leaking stock
-}
 function play(s,p,m){
  if(s.winner!==null||p!==s.turn||typeof m!=='string')return false;
  if(s.phase==='passcards'){
@@ -66,10 +63,10 @@ function play(s,p,m){
 }
 function bot(s,p,random=Math.random){let a=options(s),h=s.hands[handSeat(s)];if(s.phase==='passcards')return 'passcards:'+h.slice().sort((a,b)=>(b===50?99:high(b)+(suit(b)===2?20:0))-(a===50?99:high(a)+(suit(a)===2?20:0))).slice(0,3).join(',');
  if(!a.length)return null;if(s.phase==='trump'){let strength=x=>s.hands[p].filter(c=>suit(c)===+x.slice(6)).reduce((n,c)=>n+1+value(s,c)/8,0);return a.sort((x,y)=>strength(y)-strength(x))[0]}
- if(s.phase==='auction29'){let strength=s.hands[p].reduce((n,c)=>n+points29(c),0),want=Math.min(24,16+strength);return a.includes('bid:'+Math.max(16,s.bid+1))&&want>=Math.max(16,s.bid+1)&&(!s.bidder||team(s.bidder)!==team(p))?'bid:'+Math.max(16,s.bid+1):a.includes('pass')?'pass':a[0]}
+ if(s.phase==='auction29'){let strength=s.hands[p].reduce((n,c)=>n+points29(c),0),want=Math.min(24,16+strength);return a.includes('bid:'+Math.max(16,s.bid+1))&&want>=Math.max(16,s.bid+1)&&(s.bidder===null||team(s.bidder)!==team(p))?'bid:'+Math.max(16,s.bid+1):a.includes('pass')?'pass':a[0]}
  if(s.phase==='bid'){let b=h.reduce((n,c)=>n+(high(c)>=13?1:suit(c)===3&&high(c)>=10?.5:0),0);return 'bid:'+Math.max(0,Math.min(13,Math.round(b)))}
  if(s.phase==='auction'){let hcp=h.reduce((n,c)=>n+Math.max(0,high(c)-10),0),suitCounts=C.suits.map((_,i)=>h.filter(c=>suit(c)===i).length),best=suitCounts.indexOf(Math.max(...suitCounts));if(hcp>=12&&!s.contract)return 'contract:'+(hcp>=16&&suitCounts.every(n=>n>=2)?4:best);if(s.contract&&team(s.contract.p)!==team(p)&&hcp>=16){let idx=s.contract.index+1;if(idx<10)return 'contract:'+idx}return 'pass'}
- if(s.difficulty==='easy')return pick(a,random);if(a.includes('reveal')&&h.some(c=>suit(c)===s.trump))return 'reveal';let cards=a.filter(x=>x.startsWith('play:')).map(x=>+x.slice(5));if(!cards.length)return a[0];cards.sort((a,b)=>value(s,a)-value(s,b));if(s.game==='hearts'){if(s.pile.length&&!h.some(c=>suit(c)===suit(s.pile[0].c))){if(cards.includes(50))return 'play:50';let hearts=cards.filter(c=>suit(c)===2);if(hearts.length)return 'play:'+hearts.at(-1)}return 'play:'+cards[0]}let best=s.pile.length?cards.at(-1):cards[0];return 'play:'+best
+ if(s.difficulty==='easy')return pick(a,random);if(a.includes('reveal')&&(p===s.bidder?h.some(c=>suit(c)===s.trump):h.length>1))return 'reveal';let cards=a.filter(x=>x.startsWith('play:')).map(x=>+x.slice(5));if(!cards.length)return a[0];cards.sort((a,b)=>value(s,a)-value(s,b));if(s.game==='hearts'){if(s.pile.length&&!h.some(c=>suit(c)===suit(s.pile[0].c))){if(cards.includes(50))return 'play:50';let hearts=cards.filter(c=>suit(c)===2);if(hearts.length)return 'play:'+hearts.at(-1)}return 'play:'+cards[0]}let best=s.pile.length?cards.at(-1):cards[0];return 'play:'+best
 }
 function view(s,p){let current=handSeat(s),mine=s.turn===p,publicTrump=s.game==='twenty9'&&!s.revealed&&s.bidder!==p?null:s.trump;return {phase:s.phase,trump:publicTrump,revealed:s.revealed,bid:s.bid,bidder:s.bidder,bids:s.bids.slice(),tricks:s.tricks.slice(),pile:s.pile.map(x=>({...x})),last:s.last.map(x=>({...x})),counts:s.hands.map(h=>h.length),hand:s.hands[p].slice(),actions:mine?options(s):[],select:s.phase==='passcards'&&mine?{kind:'passcards',min:3,max:3}:null,contract:s.contract?{...s.contract}:null,auction:s.auction.slice(),declarer:s.declarer,dummy:s.dummy,dummyHand:s.dummyOpen?s.hands[s.dummy].slice():[],playSeat:current,vulnerability:s.vulnerability.slice(),cardPoints:s.cardPoints||null,tens:s.tens||null,contractResult:s.contractResult||null,bags:s.bags||null}}
 return {games,start,options,play,bot,view,scoreBridge,points29,high29};
