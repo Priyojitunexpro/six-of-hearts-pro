@@ -1,0 +1,33 @@
+name: Card collection quality checks
+on:
+  pull_request:
+    paths:
+      - 'card-*.cjs'
+      - 'public/card-collection*'
+      - 'public/index.html'
+      - 'test-card-collection*.cjs'
+      - 'server.cjs'
+      - 'package.json'
+      - '.github/workflows/card-collection-quality.yml'
+  workflow_dispatch:
+jobs:
+  verify-card-collection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test-card-collection-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: card-collection-visual-checks
+          path: card-screenshots/
+          if-no-files-found: ignore
