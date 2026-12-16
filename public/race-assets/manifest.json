@@ -17,6 +17,223 @@
       "roughness": "road-roughness.jpg"
     }
   },
-  "models": {},
-  "notes": "Motorcycle models must have a verified license, local GLB file, explicit orientation, and separate wheel/paint meshes. No model is accepted as production-ready until reviewed in the game."
+  "models": {
+    "0": {
+      "file": "bike-0.glb",
+      "source": "https://mint.gg/free-3d-models/red-commuter-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/9038aeb64f021beff3d91a4d1485ec095ddbf77fa885dc6372aa889acb7efeeb",
+      "license": "CC0-1.0",
+      "bytes": 2672504,
+      "triangles": 19562,
+      "meshes": 1,
+      "dimensions": [
+        0.9549,
+        1.2891,
+        1.9024
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "1": {
+      "file": "bike-1.glb",
+      "source": "https://mint.gg/free-3d-models/blue-sport-bike-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/c62db39976cd79e537ecdf6b3fce45a1962b745bfde63c0c7798c9033be2aa16",
+      "license": "CC0-1.0",
+      "bytes": 2427304,
+      "triangles": 19064,
+      "meshes": 1,
+      "dimensions": [
+        0.8146,
+        1.2901,
+        1.8993
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "2": {
+      "file": "bike-2.glb",
+      "source": "https://mint.gg/free-3d-models/naked-street-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/1a489ccf8bd4dc23a1dadc56c7fd313bb452816738e3024137ea7582ff85206e",
+      "license": "CC0-1.0",
+      "bytes": 2023496,
+      "triangles": 18806,
+      "meshes": 1,
+      "dimensions": [
+        0.9348,
+        1.1641,
+        1.8993
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "3": {
+      "file": "bike-3.glb",
+      "source": "https://mint.gg/free-3d-models/adventure-touring-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/fd947c68bb3914a6dfb0c84f60284df45349e7534b0dd989edda188a7177f212",
+      "license": "CC0-1.0",
+      "bytes": 2163096,
+      "triangles": 18762,
+      "meshes": 1,
+      "dimensions": [
+        0.9516,
+        1.435,
+        1.8973
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "4": {
+      "file": "bike-4.glb",
+      "source": "https://mint.gg/free-3d-models/black-cruiser-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/ce9daf8275c26a9957b9c22743d8f1da0cb9386b0a1ef75c80205701614079c6",
+      "license": "CC0-1.0",
+      "bytes": 2513108,
+      "triangles": 19024,
+      "meshes": 1,
+      "dimensions": [
+        0.8908,
+        1.0733,
+        1.8969
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "5": {
+      "file": "bike-5.glb",
+      "source": "https://mint.gg/free-3d-models/red-sport-bike-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/48dcb180b97462fec4e9a51c884990440844c024421dfd7218c404ab3150a8ee",
+      "license": "CC0-1.0",
+      "bytes": 2351124,
+      "triangles": 18752,
+      "meshes": 1,
+      "dimensions": [
+        1.0394,
+        1.2927,
+        1.9027
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "6": {
+      "file": "bike-6.glb",
+      "source": "https://mint.gg/free-3d-models/electric-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/f788c9a2d6ab5d10788770d0889bac9f50d7ef3655d4833e4fed1e77d641453b",
+      "license": "CC0-1.0",
+      "bytes": 1725616,
+      "triangles": 19412,
+      "meshes": 1,
+      "dimensions": [
+        0.9159,
+        1.53,
+        1.896
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "7": {
+      "file": "bike-7.glb",
+      "source": "https://mint.gg/free-3d-models/scrambler-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/f9af194bbefdb2008effff1fa89b47b6229c3fd6046b4365b5aaf2a0a6cf7926",
+      "license": "CC0-1.0",
+      "bytes": 3091040,
+      "triangles": 18844,
+      "meshes": 1,
+      "dimensions": [
+        0.8514,
+        1.1682,
+        1.9042
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "8": {
+      "file": "bike-8.glb",
+      "source": "https://mint.gg/free-3d-models/superbike",
+      "download": "https://cdn.mint.gg/owned-artifacts/56a4c461fd53cb513425f558a8eacc92c839909f715924ebe9aae27c158431ce",
+      "license": "CC0-1.0",
+      "bytes": 2491592,
+      "triangles": 19734,
+      "meshes": 1,
+      "dimensions": [
+        0.8761,
+        1.3699,
+        1.8987
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "9": {
+      "file": "bike-9.glb",
+      "source": "https://mint.gg/free-3d-models/cyberpunk-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/e904eae9866968519aebc818d1a02e2cb0021a2de4611063c1d948ea075a5c2b",
+      "license": "CC0-1.0",
+      "bytes": 1838472,
+      "triangles": 19970,
+      "meshes": 1,
+      "dimensions": [
+        0.6216,
+        0.9085,
+        1.8982
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "10": {
+      "file": "bike-10.glb",
+      "source": "https://mint.gg/free-3d-models/blue-street-motorbike",
+      "download": "https://cdn.mint.gg/owned-artifacts/3e7e6206c66300fda648a0570a411fcea5dd0d38b7c32edf48e53ae11aaf799e",
+      "license": "CC0-1.0",
+      "bytes": 2296156,
+      "triangles": 19336,
+      "meshes": 1,
+      "dimensions": [
+        0.9983,
+        1.3765,
+        1.9061
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    },
+    "11": {
+      "file": "bike-11.glb",
+      "source": "https://mint.gg/free-3d-models/cafe-racer-motorcycle",
+      "download": "https://cdn.mint.gg/owned-artifacts/52fed2422cfb9b7f7b19f82d5bfab4885c59ad0424f44ef2ee95d6c5c794b4b2",
+      "license": "CC0-1.0",
+      "bytes": 2729736,
+      "triangles": 19932,
+      "meshes": 1,
+      "dimensions": [
+        0.906,
+        1.2028,
+        1.8994
+      ],
+      "rotationY": 0,
+      "length": 2.1,
+      "rigged": false,
+      "reviewed": false
+    }
+  },
+  "notes": "CC0 Mint originals, AI-generated meshes with embedded PBR materials. Sources are recorded per model. Single-mesh assets are candidates; wheel and paint rigging is not certified. Orientation and rider fit require visual inspection. Original procedural fallback retained for failed imports."
 }
