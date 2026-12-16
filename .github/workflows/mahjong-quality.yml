@@ -1,0 +1,33 @@
+name: Mahjong quality checks
+on:
+  pull_request:
+    paths:
+      - 'mahjong-core.cjs'
+      - 'public/mahjong*'
+      - 'public/index.html'
+      - 'test-mahjong*.cjs'
+      - 'server.cjs'
+      - 'package.json'
+      - '.github/workflows/mahjong-quality.yml'
+  workflow_dispatch:
+jobs:
+  verify-mahjong:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test-mahjong-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mahjong-visual-checks
+          path: mahjong-screenshots/
+          if-no-files-found: ignore
