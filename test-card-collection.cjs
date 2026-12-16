@@ -22,7 +22,7 @@ assert.equal(T.scoreBridge(4,3,1,false,10),420);assert.equal(T.scoreBridge(3,4,1
  assert(!M.solver([0,13,26,39,1,14,27,40,2,15,28,41,51],0,true).valid((1<<13)-1));
  assert(M.classify([11,12,0],0,true)&2);assert.equal(M.classify([12,0,1],0,true)&1,0);assert.equal(M.classify([11,12,0],0,false)&1,0);assert(M.classify([0,2,52],9,true)&1);assert.equal(M.classify([0,54,13],9,true)&4,0);
  let [e,m]=fresh('rummy');let s=m.st;s.hands[0]=h.concat(49);s.wildRank=9;s.phase='discard';assert(e.matchView(m,0).actions.includes('declare:49'));assert(e.playMatch(m,0,'declare:49'));assert.equal(s.winner,0);assert.equal(s.hands[0].length,13);
- let gin=[0,1,2,13,14,15,26,27,28,39];let g=M.solver(gin,0,false);assert.equal(g.dead(g.all),1);assert.equal(M.defend([0,1,2,13,14,15,26,27,28,39],[[40,41,42]]),0);
+ let gin=[0,1,2,13,14,15,26,27,28,43];let g=M.solver(gin,0,false);assert.equal(g.dead(g.all),5);assert.equal(M.defend(gin,[[40,41,42]]),0);
 }
 {
  let [e,m]=fresh('solitaire');let s=m.st;assert(e.matchView(m,0).tableau.every(h=>h.slice(0,-1).every(c=>c.c===null)));assert(!e.playMatch(m,0,'move:t:1:0>f:0'));s.stock=[];s.waste=[12];s.tableau=[[],[],[],[],[],[],[]];s.foundation=[[],[],[],[]];assert(e.playMatch(m,0,'move:w>t:0'));assert.equal(s.tableau[0][0].c,12);s.waste=[0];assert(e.playMatch(m,0,'move:w>f:0'));assert.equal(s.foundation[0][0],0);assert(!e.playMatch(m,0,'move:t:0:0>f:0'));
