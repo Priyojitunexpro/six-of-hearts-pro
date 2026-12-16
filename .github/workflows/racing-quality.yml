@@ -6,11 +6,15 @@ on:
       - 'public/race*'
       - 'test-race.cjs'
       - 'package.json'
+      - 'server.cjs'
+      - 'scripts/race-assets.cjs'
+      - 'public/race-assets/**'
+      - 'test-race-browser.cjs'
       - '.github/workflows/racing-quality.yml'
   workflow_dispatch:
 jobs:
   browser-and-engine:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
