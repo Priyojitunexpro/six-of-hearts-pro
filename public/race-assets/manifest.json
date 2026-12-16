@@ -235,5 +235,32 @@
       "reviewed": false
     }
   },
-  "notes": "CC0 Mint originals, AI-generated meshes with embedded PBR materials. Sources are recorded per model. Single-mesh assets are candidates; wheel and paint rigging is not certified. Orientation and rider fit require visual inspection. Original procedural fallback retained for failed imports."
+  "notes": "CC0 Mint originals, AI-generated meshes with embedded PBR materials. Sources are recorded per model. Single-mesh assets are candidates; wheel and paint rigging is not certified. Orientation and rider fit require visual inspection. Original procedural fallback retained for failed imports.",
+  "rigged": {
+    "sport": {
+      "file": "rig-sport.glb",
+      "source": "https://tevy.dev/models/sport-motorcycle",
+      "download": "https://tevy.dev/models/sport-motorcycle/v1/lod0.glb",
+      "license": "CC0-1.0"
+    },
+    "cruiser": {
+      "file": "rig-cruiser.glb",
+      "source": "https://tevy.dev/models/cruiser-motorcycle",
+      "download": "https://tevy.dev/models/cruiser-motorcycle/v1/lod0.glb",
+      "license": "CC0-1.0"
+    },
+    "adventure": {
+      "file": "rig-adventure.glb",
+      "source": "https://tevy.dev/models/dirt-bike",
+      "download": "https://tevy.dev/models/dirt-bike/v1/lod0.glb",
+      "license": "CC0-1.0"
+    }
+  },
+  "character": {
+    "file": "rider-rigged.glb",
+    "source": "https://tevy.dev/models/pit-crew",
+    "download": "https://tevy.dev/models/pit-crew/v1/lod0.glb",
+    "license": "CC0-1.0",
+    "notes": "Textured skinned helmeted character, retargeted to motorcycle riding posture; not a bespoke racing-suit sculpt."
+  }
 }
