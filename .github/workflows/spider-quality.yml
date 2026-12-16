@@ -1,0 +1,33 @@
+name: Spider Solitaire quality checks
+on:
+  pull_request:
+    paths:
+      - 'spider-core.cjs'
+      - 'public/spider*'
+      - 'public/index.html'
+      - 'test-spider*.cjs'
+      - 'server.cjs'
+      - 'package.json'
+      - '.github/workflows/spider-quality.yml'
+  workflow_dispatch:
+jobs:
+  verify-spider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test-spider-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spider-visual-checks
+          path: spider-screenshots/
+          if-no-files-found: ignore
