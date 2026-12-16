@@ -9,13 +9,13 @@ function S(tag,attrs){let e=document.createElementNS(svgNS,tag);for(let [k,v] of
 function createSnake(root=$('classicBoard'),layout=v){let board=el('div','snake-board');for(let row=9;row>=0;row--)for(let c=0;c<10;c++){let n=row*10+(row%2?10-c:c+1);board.append(el('div','square'+(n===100?' finish':''),n===100?'100 ★':String(n)))}let svg=S('svg',{viewBox:'0 0 100 100',class:'snake-art','aria-hidden':'true'});for(let [a,b] of Object.entries(layout.ladders)){let [x,y]=point(+a),[u,v]=point(b),dx=u-x,dy=v-y,len=Math.hypot(dx,dy),nx=-dy/len*1.15,ny=dx/len*1.15,g=S('g',{'stroke-linecap':'round',stroke:'#ad773e','stroke-width':'.85'});g.append(S('path',{d:'M'+(x+nx)+' '+(y+ny)+'L'+(u+nx)+' '+(v+ny)+'M'+(x-nx)+' '+(y-ny)+'L'+(u-nx)+' '+(v-ny),fill:'none'}));for(let t=.09;t<.96;t+=Math.min(.21,3.4/len)){let px=x+dx*t,py=y+dy*t;g.append(S('line',{x1:px+nx,y1:py+ny,x2:px-nx,y2:py-ny}))}svg.append(g)}
 let palette=['#bd6857','#477f8b','#668e57','#a47b46'];let i=0;for(let [a,b] of Object.entries(layout.snakes)){let [x,y]=point(+a),[u,v]=point(b),dx=u-x,dy=v-y,len=Math.hypot(dx,dy),nx=-dy/len*3.4,ny=dx/len*3.4;let d='M'+x+' '+y+' C'+(x+dx*.2+nx)+' '+(y+dy*.2+ny)+' '+(x+dx*.3+nx)+' '+(y+dy*.3+ny)+' '+(x+dx*.42)+' '+(y+dy*.42)+' S'+(x+dx*.8-nx)+' '+(y+dy*.8-ny)+' '+u+' '+v;let color=palette[i++%palette.length];svg.append(S('path',{d,fill:'none',stroke:'#29463255','stroke-width':2.7,'stroke-linecap':'round',transform:'translate(.35 .5)'}),S('path',{d,fill:'none',stroke:color,'stroke-width':2.4,'stroke-linecap':'round'}),S('path',{d,fill:'none',stroke:'#ffffff55','stroke-width':.4,'stroke-dasharray':'1.2 1.6','stroke-linecap':'round'}),S('ellipse',{cx:x,cy:y,rx:1.9,ry:1.5,fill:color}),S('circle',{cx:x-.55,cy:y-.45,r:.3,fill:'#fff'}),S('circle',{cx:x+.55,cy:y-.45,r:.3,fill:'#fff'}))}
 board.append(svg,el('div','token-layer'));root.replaceChildren(board,el('div','start-track','Start'))}
-function tokenPosition(e,n,p){let [x,y]=point(n),ox=(p%2?1:-1)*1.35,oy=(p>=2?1:-1)*1.35;e.style.left=(x+ox)+'%';e.style.top=(y+oy)+'%';e.style.visibility=n===0?'hidden':'visible'}
+function tokenPosition(e,n,p){let [x,y]=point(n),ox=(p%2?1:-1)*2.35,oy=(p>=2?1:-1)*2.35;e.style.left=(x+ox)+'%';e.style.top=(y+oy)+'%';e.style.visibility=n===0?'hidden':'visible'}
 function snakeBoard(same,event){
  if(!same||!$('classicBoard').querySelector('.snake-board'))createSnake();
  let layer=$('classicBoard').querySelector('.token-layer'),total=v.positions.length;
- if(layer.children.length!==total){layer.replaceChildren();for(let i=0;i<total;i++){let e=el('div','pawn',v.dual?(i%v.n+1)+(i>=v.n?'B':'A'):String(i+1));e.style.setProperty('--pc',pc(i));e.title=names[i%v.n];layer.append(e)}}
+ if(layer.children.length!==total){layer.replaceChildren();for(let i=0;i<total;i++){let e=buttonMove('pawn','coin:'+i,'Move coin '+(i>=v.n?'B':'A'));e.textContent=v.dual?(i%v.n+1)+(i>=v.n?'B':'A'):String(i+1);e.type='button';e.disabled=true;e.style.setProperty('--pc',pc(i));e.title=names[i%v.n];layer.append(e)}}
  let start=$('classicBoard').querySelector('.start-track');start.replaceChildren(el('span','','Start'));
- v.positions.forEach((n,i)=>{let e=layer.children[i];e.classList.toggle('active',v.turn===i%v.n);if(n===0){let w=el('div','waiting-pawn');w.style.setProperty('--pc',pc(i));w.title=names[i%v.n]+' · '+(v.opened[i]?'Gate open':'Roll 1');start.append(w)}
+ v.positions.forEach((n,i)=>{let e=layer.children[i];e.classList.toggle('active',v.turn===i%v.n);e.setAttribute('aria-label','Move '+names[i%v.n]+' coin '+(i>=v.n?'B':'A')+' at square '+n);if(n===0){let w=buttonMove('waiting-pawn','coin:'+i,'Move '+names[i%v.n]+' coin '+(i>=v.n?'B':'A')+' from Start');w.type='button';w.disabled=true;w.textContent=v.dual?(i%v.n+1)+(i>=v.n?'B':'A'):String(i+1);w.style.setProperty('--pc',pc(i));w.title=names[i%v.n]+' · '+(v.opened[i]?'Gate open':'Roll 1');start.append(w)}
  if(event&&event.coin===i&&!reduced.matches){tokenPosition(e,event.from,i);let g=generation;requestAnimationFrame(()=>{if(g!==generation||!e.isConnected)return;tokenPosition(e,event.land,i);if(event.jump)setTimeout(()=>{if(g===generation&&e.isConnected)tokenPosition(e,event.to,i)},510)})}
  else if(event?.cancelled&&event.before&&!reduced.matches){tokenPosition(e,event.before[i],i);requestAnimationFrame(()=>{if(e.isConnected)tokenPosition(e,n,i)})}
  else tokenPosition(e,n,i)});
@@ -36,6 +36,21 @@ function paint(){
  if(changed){let event=same?v.event:null;renderBoard(same,event);lastKey=key;lastRound=v.round;return event}
  return null
 }
-function refreshControls(){let ok=v.turn===seat&&v.winner===null&&!pending&&!animating;let moves=ClassicGames.available(v);for(let b of $('classicBoard').querySelectorAll('button[data-move]'))b.disabled=!ok||!moves.includes(b.dataset.move);$('classicRoll').disabled=!ok||!moves.includes('roll');let choices=$('classicCoinChoices');choices.replaceChildren();if(v.game==='snake'&&v.pendingDice!==null){for(let mv of moves){let i=Number(mv.slice(5)),b=buttonMove('classic-coin-choice',mv,'Move coin '+(i>=v.n?'B':'A'));b.style.setProperty('--pc',pc(i));b.textContent='Coin '+(i>=v.n?'B':'A')+' · '+(v.opened[i]?'Square '+v.positions[i]:'Open gate');b.disabled=!ok;choices.append(b)}}}
+function refreshControls(){
+ let ok=v.turn===seat&&v.winner===null&&!pending&&!animating,moves=ClassicGames.available(v);
+ for(let b of $('classicBoard').querySelectorAll('button[data-move]')){
+  let selectable=ok&&moves.includes(b.dataset.move);
+  if(b.classList.contains('pawn')||b.classList.contains('waiting-pawn')){
+   let i=Number(b.dataset.move.slice(5)),atStart=v.positions[i]===0;
+   selectable=selectable&&(b.classList.contains('waiting-pawn')===atStart);
+   b.classList.toggle('selectable',selectable);b.tabIndex=selectable?0:-1;
+  }
+  b.disabled=!selectable;
+ }
+ $('classicRoll').disabled=!ok||!moves.includes('roll');
+ let choosing=v.game==='snake'&&v.pendingDice!==null;
+ show('classicCoinChoices',choosing);
+ txt('classicCoinChoices',choosing?(ok?'Tap a glowing coin on the board or at Start.':'Waiting for '+names[v.turn]+' to choose a coin.'):'');
+}
 return {paint,reset,refreshControls,dice,reduced,preview};
 })();
