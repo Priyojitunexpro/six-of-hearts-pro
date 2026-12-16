@@ -4,13 +4,17 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "test": "node test.cjs && node test-race.cjs"
+    "test": "node test.cjs && node test-race.cjs && node test-race-physics.cjs",
+    "assets": "node scripts/race-assets.cjs",
+    "test:physics": "node test-race-physics.cjs",
+    "postinstall": "npm run assets"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "three": "0.170.0",
-    "ws": "8.18.3"
+    "ws": "8.23.2",
+    "@dimforge/rapier3d-compat": "0.21.0"
   }
 }
