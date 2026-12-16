@@ -28,15 +28,39 @@ export function animateRig(model,rider,dt){let u=model.userData,body=u.body;if(!
 
 /** Use the authored wheel nodes instead of cutting triangles on a fused mesh. */
 export function authoredWheels(model){
- model.updateMatrixWorld(true);
+ const root=new T.Group();root.add(model);root.updateMatrixWorld(true);
  const nodes=[model.getObjectByName('wheel_R'),model.getObjectByName('wheel_F')];
  if(nodes.some(n=>!n))return null;
  const wheels=[];
  for(let i=0;i<2;i++){
   let n=nodes[i],b=new T.Box3().setFromObject(n),center=b.getCenter(new T.Vector3()),size=b.getSize(new T.Vector3());
   if(!Number.isFinite(center.y)||Math.max(size.y,size.z)<.1)return null;
-  let mount=new T.Group(),spin=new T.Group();mount.position.copy(center);mount.add(spin);model.add(mount);model.updateMatrixWorld(true);spin.attach(n);
+  let mount=new T.Group(),spin=new T.Group();mount.position.copy(center);mount.add(spin);root.add(mount);root.updateMatrixWorld(true);spin.attach(n);
   wheels.push({mount,spin,radius:Math.max(size.y,size.z)/2,restY:center.y,front:i===1});
  }
- return {root:model,wheels,method:'authored wheel pivots'};
+ return {root,wheels,method:'authored wheel pivots'};
+}
+
+// Retarget a real skinned character using analytic two-bone IK.
+export function retargetRider(character,style,cloneSkeleton){
+ const model=cloneSkeleton(character),root=new T.Group();root.add(model);
+ const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o);if(o.isMesh){o.geometry=o.geometry.clone();o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();o.userData.sharedAsset=true;o.castShadow=o.receiveShadow=true}});
+ const clean=s=>s.toLowerCase().replace(/mixamorig|armature|[\s_.:-]/g,'');
+ const find=(...names)=>bones.find(b=>names.includes(clean(b.name)));
+ const hip=find('hips','hip','pelvis','rootpelvis'),spine=find('spine','spine1','spine01','lowerback'),head=find('head');
+ const limb=(side,kind)=>{let x=side==='left'?'l':'r',prefix=side;
+ return kind==='arm'?[find(prefix+'arm',prefix+'upperarm','upperarm'+x,'upperarm'+prefix,'arm'+x),find(prefix+'forearm',prefix+'lowerarm','lowerarm'+x,'forearm'+x,'forearm'+prefix),find(prefix+'hand','hand'+x,'hand'+prefix)]:[find(prefix+'upleg',prefix+'upperleg','thigh'+x,'upperleg'+x,prefix+'thigh'),find(prefix+'leg',prefix+'lowerleg','calf'+x,'shin'+x,'lowerleg'+x,prefix+'shin'),find(prefix+'foot','foot'+x,'foot'+prefix)]};
+ const arms=[limb('left','arm'),limb('right','arm')],legs=[limb('left','leg'),limb('right','leg')];
+ if(!hip||!spine||!head||[...arms,...legs].some(a=>a.some(b=>!b)))return null;
+ model.updateMatrixWorld(true);let rest=bones.map(b=>({b,q:b.quaternion.clone(),p:b.position.clone()}));
+ const V=(x,y,z)=>new T.Vector3(x,y,z),wp=b=>b.getWorldPosition(new T.Vector3());
+ function aim(b,child,target){let start=wp(b),a=wp(child).sub(start).normalize(),d=target.clone().sub(start).normalize();if(a.lengthSq()<.5||d.lengthSq()<.5)return;let q=b.getWorldQuaternion(new T.Quaternion()),parent=b.parent.getWorldQuaternion(new T.Quaternion());q.premultiply(new T.Quaternion().setFromUnitVectors(a,d));b.quaternion.copy(parent.invert().multiply(q));b.updateWorldMatrix(false,true)}
+ function solve(chain,target,pole){let [a,b,c]=chain,A=wp(a),B=wp(b),C=wp(c),l1=A.distanceTo(B),l2=B.distanceTo(C),d=target.clone().sub(A),len=d.length();if(l1<.001||l2<.001||len<.001)return;let axis=d.normalize(),dist=T.MathUtils.clamp(len,Math.abs(l1-l2)+.0001,l1+l2-.0001),along=(l1*l1-l2*l2+dist*dist)/(2*dist),height=Math.sqrt(Math.max(0,l1*l1-along*along)),perp=pole.clone().sub(A);perp.addScaledVector(axis,-perp.dot(axis)).normalize();if(perp.lengthSq()<.01)perp.set(0,1,0);let mid=A.clone().addScaledVector(axis,along).addScaledVector(perp,height);aim(a,b,mid);aim(b,c,target)}
+ function pose(tuck=0,lean=0,steer=0){for(let {b,q,p} of rest){b.quaternion.copy(q);b.position.copy(p)}model.position.set(0,0,0);model.updateWorldMatrix(true,true);
+ const sport=style==='sport',cruiser=style==='cruiser',seat=cruiser?.76:sport?.90:1.02;
+ let desired=V(-lean*.14,seat,-.32),current=root.worldToLocal(wp(hip));model.position.copy(desired.sub(current));model.updateWorldMatrix(true,true);
+ let forward=sport?.30+tuck*.34:.13+tuck*.19;spine.rotateX(forward);spine.rotateZ(-lean*.16);head.rotateX(-forward*.6);head.rotateY(steer*.12);model.updateWorldMatrix(true,true);
+ for(let i=0;i<2;i++){let sign=i===0?1:-1,world=p=>root.localToWorld(p);solve(legs[i],world(V(sign*.24,.40,-.27)),world(V(sign*.43,.67,.18)));solve(arms[i],world(V(sign*.33,style==='sport'?1.05:1.16,.52)),world(V(sign*.46,.98,.12)))}
+ }
+ root.userData.articulate=pose;root.userData.skinned=true;pose();return root
 }
