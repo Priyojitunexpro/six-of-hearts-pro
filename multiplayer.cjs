@@ -4,7 +4,7 @@ const {err}=S;
 function createMultiplayer(games,cards,classic,pool){
  const rooms=new Map(),code=()=>Array.from(crypto.randomBytes(6),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
  function info(r,seat,extra={}){const now=Date.now();return {room:r.code,game:r.game,seat,host:r.host,matchId:r.matchId,rounds:r.m.rounds,finished:!!r.finishedAt,completed:r.completed||[],...r.game==='snake'?{snakeConfig:{dual:r.m.dual,ranking:r.m.ranking,boardSeed:r.m.boardSeed}}:{},players:r.players.map(p=>S.publicPlayer(p,now)),view:r.m.st?games[r.game].matchView(r.m,seat):null,...extra}}
- function finish(r){if(r.m.st&&r.m.st.winner!==null&&r.m.round===r.m.rounds&&!r.finishedAt){r.finishedAt=Date.now();const views=r.players.map((p,i)=>p&&!p.bot?games[r.game].matchView(r.m,i):null);r.completed=[...(r.completed||[]).slice(-4),{matchId:r.matchId,at:r.finishedAt,players:r.players.map(p=>p?.name),results:views.map(v=>v?{winner:v.winner,wins:v.wins,ranks:v.ranks,history:v.history}:null)}]}}
+ function finish(r){if(r.m.st&&r.m.st.winner!==null&&r.m.round===r.m.rounds&&!r.finishedAt){r.finishedAt=Date.now();const views=r.players.map((p,i)=>p&&!p.bot?games[r.game].matchView(r.m,i):null);r.completed=[...(r.completed||[]).slice(-4),{matchId:r.matchId,at:r.finishedAt,players:r.players.map(p=>p?.name),results:views.map(v=>v?{winner:v.winner,winning:v.winning,wins:v.wins,totals:v.totals,points:v.points,ranks:v.ranks,score:v.score,history:v.history}:null)}]}}
  function schedule(r){
   const s=r.m.st,p=r.players[s?.turn];
   const go=rooms.get(r.code)===r&&r.players.some(x=>S.connected(x))&&s&&s.winner===null&&(p?.bot||p?.temporaryBot);

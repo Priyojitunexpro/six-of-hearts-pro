@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),crypto=require('node:crypto'),{WebSocket}=require('ws');
 const port=3217,base='http://127.0.0.1:'+port,delay=ms=>new Promise(r=>setTimeout(r,ms)),uuid=()=>crypto.randomUUID();
-let server=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:String(port),NODE_ENV:'test',GC_DEAD_MS:'700',GC_WAIT_MS:'700',GC_TTL_MS:'2200',GC_RESULTS_MS:'10000'},stdio:'inherit'});
+let server=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:String(port),NODE_ENV:'test',GC_DEAD_MS:'700',GC_WAIT_MS:'700',GC_TTL_MS:'4200',GC_RESULTS_MS:'10000'},stdio:'inherit'});
 async function req(room='',action='',s=null,body){let r=await fetch(base+'/api/rooms'+(room?'/'+room:'')+(action?'/'+action:''),{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Game-Controller':s?.controller||uuid(),...(s?.token?{Authorization:'Bearer '+s.token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,data:await r.json()}}
 async function ok(...args){let r=await req(...args);assert(r.status<300,JSON.stringify(r));return r.data}
 async function room(game,count=4,config={}){let a={controller:uuid()},d=await ok('','',a,{name:'Host',game,count,rounds:1,...config});Object.assign(a,d);let seats=[a];for(let i=1;i<count;i++){let s={controller:uuid()};Object.assign(s,await ok(a.room,'join',s,{name:'Friend '+i,game}));seats.push(s)}await action(a,'start');await Promise.all(seats.map(refresh));return seats}
@@ -35,15 +35,17 @@ async function raceClient(){let ws=new WebSocket('ws://127.0.0.1:'+port+'/race-s
    const old=p[3].token;await action(p[3],'leave');keep.splice(keep.indexOf(p[3]),1);assert.equal((await req(p[3].room,'',{...p[3],token:old})).status,401);await refresh(p[2]);assert(p[2].players[3].bot);
   }finally{clearInterval(loop)}
   console.log('PASS: host-only delayed temporary bot, reclaim, host migration and permanent exit');
-  for(const [game,n,config] of [['uno',4],['ludo',2],['carrom',2],['pool',2],['snake',2,{dual:true}],['ttt',2],['connect',2],['dots',2],['chess',2],['hearts',4],['spades',4]]){
+  for(const [game,n,config] of [['uno',4],['ludo',2],['carrom',2],['pool',2],['snake',2,{dual:true}],['ttt',2],['connect',2],['dots',2],['chess',2],['hearts',4],['spades',4],['twenty9',4],['rummy',2],['bluff',3],['mindi',4],['rang',4],['gin',2],['bridge',4]]){
    const p=await room(game,n,config),x=p[0];if(game==='ludo'||game==='snake'){const turn=p[x.view.turn];await action(turn,'move',{move:'roll',round:turn.view.round,rev:turn.view.rev});await refresh(x)}
    const before=x.view,s={...x,controller:uuid()},d=await ok(x.room,'resume',s,{});assert.equal(d.seat,0);assert.deepEqual(d.view,before);assert.equal((await req(x.room,'',x)).status,409);
   }
-  console.log('PASS: 11 additional multiplayer engines restore authoritative state, including dice and pending coin choice');
+  console.log('PASS: 18 additional multiplayer engines restore authoritative state, including dice and pending coin choice');
   let p2=await room('ttt',2);for(let i of [0,3,1,4,2]){let t=p2[0].view.turn;const s=p2[t];await refresh(s);await action(s,'move',{move:'cell:'+i,round:s.view.round,rev:s.view.rev});await refresh(p2[0])}assert(p2[0].finished);let result=await ok(p2[0].room,'status',p2[0]);assert(result.finished);assert(result.completed.length);
   // An inactive unfinished room expires, and finished results remain recoverable meanwhile.
-  let idle=await room('ttt',2);await delay(3500);assert.equal((await req(idle[0].room,'status',idle[0])).status,404);assert.equal((await req(p2[0].room,'status',p2[0])).status,200);
+  let idle=await room('ttt',2);await delay(5200);assert.equal((await req(idle[0].room,'status',idle[0])).status,404);assert.equal((await req(p2[0].room,'status',p2[0])).status,200);
   console.log('PASS: inactive room expiration and separate completed results retention');
+  let lone={controller:uuid()};Object.assign(lone,await ok('','',lone,{game:'ttt',rounds:1,count:2,name:'Solo host'}));await action(lone,'add-bot',{seat:1});await action(lone,'start');await action(lone,'move',{move:'cell:0',round:1,rev:lone.view.rev});const rev=lone.view.rev;await action(lone,'away');await delay(2800);const resumed=await ok(lone.room,'resume',lone,{});assert.equal(resumed.view.rev,rev,'No unattended bot action while all humans are away');console.log('PASS: all-human departure suspends pending bot turns');
+
   {let a=await raceClient(),b=await raceClient(),c;try{a.send({type:'create',name:'Host',track:'coast',laps:1,count:2,bike:0});let host=await a.take('session');await a.take('lobby');b.send({type:'join',name:'Rider',code:host.code,bike:0});let guest=await b.take('session');await b.take('lobby');await a.take('lobby');a.send({type:'start'});await a.take('race');await b.take('race');b.ws.close();await delay(150);let snapshots=[];for(let i=0;i<8;i++)snapshots.push(await a.take('race'));assert(snapshots.some(s=>s.paused));c=await raceClient();c.send({type:'recover',code:host.code,recoveryCode:guest.recoveryCode});let newGuest=await c.take('session');assert.equal(newGuest.id,guest.id);assert.notEqual(newGuest.token,guest.token);assert.equal((await c.take('race')).paused,false);console.log('PASS: WebSocket race paused on disconnect, cross-device recovery and unchanged rider ID')}finally{a.ws.terminate();b.ws.terminate();c?.ws.terminate()}}
  }finally{server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

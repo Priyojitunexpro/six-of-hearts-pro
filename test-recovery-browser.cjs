@@ -28,6 +28,9 @@ try{
   // Explicit temporary departure returns to dashboard; resuming does not create a new seat.
   await newPage.click('#home');await newPage.getByRole('button',{name:'Leave temporarily'}).click();await newPage.locator('#choose').waitFor();await newPage.locator('.recovery-dashboard .recovery-row').filter({hasText:code}).getByRole('button',{name:'Resume',exact:true}).click();await newPage.waitForFunction(()=>v&&seat===2);
   assert(await newPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // Keep the original seat while creating another room in the same browser.
+  await newPage.click('#home');await newPage.getByRole('button',{name:'Leave temporarily'}).click();await newPage.locator('#choose').waitFor();await newPage.click(game==='heart'?'#chooseCall':'#chooseHeart');await newPage.click('#create');await newPage.locator('#lobby').waitFor();const second=(await newPage.locator('#roomCode').textContent()).trim();assert.notEqual(second,code);await newPage.click('#home');await newPage.getByRole('button',{name:'Leave temporarily'}).click();await newPage.locator('#choose').waitFor();assert.equal(await newPage.locator('.recovery-dashboard .recovery-row').count(),2);assert(await newPage.locator('.recovery-dashboard .recovery-row').filter({hasText:code}).isVisible());assert(await newPage.locator('.recovery-dashboard .recovery-row').filter({hasText:second}).isVisible());
+
   console.log('PASS:',game,'four real browser contexts, mobile refresh, network outage, temporary bot, reopen, device recovery, old controller rejection, temporary exit');
   await fresh.close();await Promise.all(contexts.map(c=>c.close()));
  }

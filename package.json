@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "three": "0.170.0",
-    "ws": "8.23.2",
+    "ws": "8.23.4",
     "@dimforge/rapier3d-compat": "0.21.0"
   }
 }
