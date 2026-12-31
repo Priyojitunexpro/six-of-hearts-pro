@@ -1,0 +1,30 @@
+name: Multiplayer recovery quality checks
+on:
+  pull_request:
+    paths:
+      - 'recovery.cjs'
+      - 'multiplayer.cjs'
+      - 'server.cjs'
+      - 'race-server.cjs'
+      - 'public/recovery*'
+      - 'public/index.html'
+      - 'public/pool*'
+      - 'public/race*'
+      - 'test-recovery*.cjs'
+      - 'package.json'
+      - '.github/workflows/recovery-quality.yml'
+  workflow_dispatch:
+jobs:
+  verify-multiplayer-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test-recovery-browser.cjs
