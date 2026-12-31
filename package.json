@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "test": "node test.cjs && node test-race.cjs && node test-race-physics.cjs && node test-pool.cjs && node test-classics.cjs && node test-card-collection.cjs && node test-mahjong.cjs && node test-spider.cjs && node test-puzzle-collection.cjs",
+    "test": "node test.cjs && node test-race.cjs && node test-race-physics.cjs && node test-pool.cjs && node test-classics.cjs && node test-card-collection.cjs && node test-mahjong.cjs && node test-spider.cjs && node test-puzzle-collection.cjs && node test-recovery.cjs",
     "assets": "node scripts/race-assets.cjs",
     "test:physics": "node test-race-physics.cjs",
     "postinstall": "npm run assets"
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "three": "0.170.0",
-    "ws": "8.23.2",
+    "ws": "8.23.4",
     "@dimforge/rapier3d-compat": "0.21.0"
   }
 }
